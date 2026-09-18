@@ -454,7 +454,7 @@
     <!-- 進階設定區域 -->
     <div class="settings-bar">
         <button class="accordion-btn" id="settingsToggle">
-            <span>⚙️ 進階範本與轉換設定 (預置範本已載入)</span>
+            <span>⚙️ 進階範本與轉換設定 (1150918 最新預置範本)</span>
             <span id="accordionIcon">▼</span>
         </button>
         <div class="accordion-content" id="settingsContent">
@@ -463,14 +463,18 @@
                     <label for="nullValue">當數據缺失或未填時，公司記錄中填充的文字：</label>
                     <input type="text" id="nullValue" value="無資料">
                 </div>
+                <div class="form-group" style="justify-content: flex-end;">
+                    <label>&nbsp;</label>
+                    <button class="btn btn-secondary" id="btnResetTemplates" style="font-size: 0.9rem; padding: 0.75rem 1rem;">🔄 重設為 1150918 官方最新範本</button>
+                </div>
             </div>
             <div class="template-textareas">
                 <div class="form-group">
-                    <label>公司記錄格式範本：</label>
+                    <label>公司記錄格式範本 (支援 Markdown / 純文字)：</label>
                     <textarea id="companyTemplate" placeholder="在此貼上公司記錄的格式範本"></textarea>
                 </div>
                 <div class="form-group">
-                    <label>外出紀錄格式範本 (備用)：</label>
+                    <label>外出紀錄格式範本 (1150918 版)：</label>
                     <textarea id="outingTemplate" placeholder="在此貼上原始外出紀錄的格式範本"></textarea>
                 </div>
             </div>
@@ -492,15 +496,16 @@
         <div class="card">
             <div class="card-title">
                 <span>📥 本次外出抄寫數據輸入</span>
+                <button class="btn btn-secondary" id="btnFillExample" style="padding: 0.35rem 0.85rem; font-size: 0.8rem; font-weight: normal;">📋 載入範例</button>
             </div>
             
             <div class="dropzone" id="dropzone">
-                📁 拖曳當次抄寫的 <b>.txt 檔案</b> 至此，或 <b>點擊此處選擇檔案</b>
-                <input type="file" id="fileInput" accept=".txt" style="display: none;">
+                📁 拖曳當次抄寫的 <b>.txt / .md 檔案</b> 至此，或 <b>點擊此處選擇檔案</b>
+                <input type="file" id="fileInput" accept=".txt,.md,.dat" style="display: none;">
                 <p id="fileNameDisplay"></p>
             </div>
 
-            <textarea id="outingInput" placeholder="請直接在此貼上當次外出的抄寫數據... 範本如下："></textarea>
+            <textarea id="outingInput" placeholder="請直接在此貼上當次外出的抄寫數據..."></textarea>
 
             <div class="btn-group">
                 <button class="btn btn-primary" id="btnConvert">⚡ 一鍵轉換格式</button>
@@ -520,7 +525,8 @@
                 <textarea id="companyOutput" readonly placeholder="轉換後的公司記錄將顯示於此..."></textarea>
                 <div class="btn-group">
                     <button class="btn btn-primary" id="btnCopyCompany">📋 複製內容</button>
-                    <button class="btn btn-secondary" id="btnDownloadCompany">💾 下載公司記錄.txt</button>
+                    <button class="btn btn-secondary" id="btnDownloadCompanyMd">📝 下載 .md</button>
+                    <button class="btn btn-secondary" id="btnDownloadCompanyTxt">💾 下載 .txt</button>
                 </div>
             </div>
 
@@ -529,14 +535,15 @@
                 <textarea id="outingOutput" readonly placeholder="更新後的外出紀錄將顯示於此 (僅保留最新值)..."></textarea>
                 <div class="btn-group">
                     <button class="btn btn-primary" id="btnCopyOuting">📋 複製內容</button>
-                    <button class="btn btn-secondary" id="btnDownloadOuting">💾 下載更新後外出紀錄.txt</button>
+                    <button class="btn btn-secondary" id="btnDownloadOutingMd">📝 下載 .md</button>
+                    <button class="btn btn-secondary" id="btnDownloadOutingTxt">💾 下載 .txt</button>
                 </div>
             </div>
         </div>
     </div>
 
     <footer>
-        <p>Y24 日評自動記錄整理工具 © 2026 • 支援 Windows 繁體中文記事本自動辨識 UTF-8 (含 BOM)</p>
+        <p>Y24 日評自動記錄整理工具 © 2026 • 支援 1150918 最新測點規範與 UTF-8 (含 BOM)</p>
     </footer>
 
     <!-- 提示框 -->
@@ -553,184 +560,330 @@
             document.getElementById('iframeWarning').style.display = 'block';
         }
 
-        const PRESET_COMPANY_TEMPLATE = `黃色本子 (鋼筋計)
-C62 單元
-19 (黃-紅黑)
-20 (黃-綠白)
-21 (綠-紅黑)
-22 (綠-綠白)
-23 (灰-紅黑)
+        // 1. 最新官方範本 (1150918 版)
+        const PRESET_COMPANY_TEMPLATE = `# 黃色本子 (鋼筋計)  
+## RB鋼筋應變計(位於鋼筋混凝土連續壁中)
+### C62 單元  
+19 (黃-紅黑)  
+20 (黃-綠白)  
+21 (綠-紅黑)  
+22 (綠-綠白)  
+23 (灰-紅黑)  
 24 (灰-綠白)
 
-A42 單元
-25 (黃-紅黑)
-26 (黃-綠白)
-27 (綠-紅黑)
-28 (綠-綠白)
-29 (灰-紅黑)
+### A42 單元  
+25 (黃-紅黑)  
+26 (黃-綠白)  
+27 (綠-紅黑)  
+28 (綠-綠白)  
+29 (灰-紅黑)  
 30 (灰-綠白)
 
-C26 單元
-31 (黃-紅黑)
-32 (黃-綠白)
-33 (綠-紅黑)
-34 (綠-綠白)
-35 (灰-紅黑)
+### C26 單元  
+31 (黃-紅黑)  
+32 (黃-綠白)  
+33 (綠-紅黑)  
+34 (綠-綠白)  
+35 (灰-紅黑)  
 36 (灰-綠白)
 
-黑色本子 (PZT、VG)
-PZT0001065
+# 黑色本子 (PZT、VG)  
+## PZT自記式水壓計
+PZT0001065  
 PZT0002050
 
-VG
-39
-40
-41
-42
-43
+## VG鋼筋應變計
+39  
+40  
+41  
+42  
+43  
 44
 45
 46
 47
 48
-59
-60
-61
-62
-63
+49
+50
+---
+59  
+60  
+61  
+62  
+63  
 64
 65
 66
 67
 68
-79
-80
+69
+70
+---
+79  
+80  
 81
-82
-83
+82  
+83  
 84
 85
 86
 87
 88
-7001
-7002
-7003
-7004
-7005
+89
+90
+---
+7001  
+7002  
+7003  
+7004  
+7005  
 7006
 7007
 7008
 7009
-7010`;
+7010
+7011
+7012`;
 
-        const PRESET_OUTING_TEMPLATE = `基礎單位參考
+        const PRESET_OUTING_TEMPLATE = `# 1150918
+
+基礎單位參考
+
 水壓(pzt) B hz
+
 應力(sid) B dg
+
 應變(vg) c ue
+
 L cc
 
 Sid4（19~24）
+
 黃
+
 紅黑 6263.8/6463.8
+
 綠
+
 紅黑 6242.0/6243.0
+
 綠白 5741.8/5741.3
+
 灰
+
 紅黑 5895.7/5896.2
 
+
+
 VG棄土坑2號紅
+
 7001 7002 (一條白)
+
 紅黑 3164.9/3167.1
+
 綠白 3178.6/3168.5
+
 7003 7004 (兩條白)
+
 紅黑 3351.2/3353.4
+
 綠白 2841.0/2843.0
+
 7005 7006
+
 紅黑 2719.3/2720.0
+
 綠白 3208.1/3208.1
+
 7007 7008
+
 紅黑 2698.7/2699.4
+
 綠白 3021.7/3021.7
+
 7009 7010
+
 紅黑 2847.8/2848.4
+
 綠白 3273.4/3272.0
 
+7011 7012
+
+紅黑 2847.8/2848.4
+
+綠白 3273.4/3272.0
+
+
+
 VG棄土坑
+
 39 40 (一條白)
+
 紅黑 3052.0/3051.2
+
 綠白 3179.3/3178.6
+
 41 42 (兩條白)
+
 紅黑 3248.7/3253.8
+
 綠白 2623.8/2623.8
+
 43 44
+
 紅黑 2685.5/2686.8
+
 綠白 2685.5/3040.0
+
 45 46
+
 紅黑 2632.9/2631.6
+
 綠白 3055.5/3055.5
+
 47 48
+
 紅黑 2896.3/2895.6
+
 綠白 3279.3/3275.6
 
+49 50
+
+紅黑 2896.3/2895.6
+
+綠白 3279.3/3275.6
+
+
+
 Pzt2001065
+
 2515.6/2515.9
 
+
+
 Sid0005（25~30）
+
 黃
+
 紅黑 6416.1/6421.2
+
 綠
+
 紅黑 6505.5/6508.1
+
 灰
+
 紅黑 6267.5/6267.5
+
 綠白 6390.8/6390.8
 
+ 
+
+
 VG 大門口休息區
+
 59 60 (一條白)
+
 紅黑 3013.3/3012.6
+
 綠白 2903.1/2891.5
+
 61 62二條白
+
 紅黑 2688.8/2687.5
+
 綠白 3092.9/3088.0
+
 63 64
+
 紅黑 2713.3/2711.3
+
 綠白 3137.8/3136.3
+
 65 66
+
 紅黑 2693.4/2687.5
+
 綠白 3103.6/3100.7
+
 67 68
+
 紅黑 2741.3/2736.6
+
 綠白 3147.8/3145.6
 
+69 70
+
+紅黑 2741.3/2736.6
+
+綠白 3147.8/3145.6
+
+
+
 水壓0002吸煙區
-壞/
+
+壞/壞
+
+
 
 VG 榕
+
 79.80 (一條綠)
+
 紅黑 3180.7/3180.0
+
 綠白 2639.5/2636.2
+
 81 82 (兩條綠)
+
 紅黑 2673.6/2671.0
+
 綠白 3140.6/3138.5
-83 84
+
+83 84 
+
 紅黑 2740.0/2738.6
+
 綠白 3114.9/3111.4
+
 85 86
+
 紅黑 2734.6/2731.3
+
 綠白 3118.5/3112.1
+
 87 88
+
 紅黑 2687.5/2683.5
+
 綠白 3139.9/3134.2
 
+89 90
+
+紅黑 2687.5/2683.5
+
+綠白 3139.9/3134.2
+
+
+
 SID0006（31~36）
+
 黃
+
 紅黑 6103.9/6103.4
+
 綠白 5877.2/5876.3
+
 綠
+
 紅黑 6005.0/6005.0
+
 綠白 6446.0/6445.5
+
 灰
+
 紅黑 5808.6/5808.6
+
 綠白 6353.4/6354.4`;
 
         // 2. 初始化範本
@@ -738,7 +891,7 @@ SID0006（31~36）
         document.getElementById('outingTemplate').value = PRESET_OUTING_TEMPLATE;
         document.getElementById('outingInput').placeholder = `在此貼上當次外出的抄寫數據... 範本如下：\n\n` + PRESET_OUTING_TEMPLATE;
 
-        // 3. UI 互動邏輯 (收合設定)
+        // 3. UI 互動邏輯 (收合設定與範本重設)
         const settingsToggle = document.getElementById('settingsToggle');
         const settingsContent = document.getElementById('settingsContent');
         const accordionIcon = document.getElementById('accordionIcon');
@@ -746,6 +899,19 @@ SID0006（31~36）
         settingsToggle.addEventListener('click', () => {
             const isOpen = settingsContent.classList.toggle('show');
             accordionIcon.textContent = isOpen ? '▲' : '▼';
+        });
+
+        document.getElementById('btnResetTemplates').addEventListener('click', () => {
+            if (confirm('確定要將格式範本還原為 1150918 最新預設範本嗎？')) {
+                document.getElementById('companyTemplate').value = PRESET_COMPANY_TEMPLATE;
+                document.getElementById('outingTemplate').value = PRESET_OUTING_TEMPLATE;
+                showToast('已重設為 1150918 最新官方範本！');
+            }
+        });
+
+        document.getElementById('btnFillExample').addEventListener('click', () => {
+            document.getElementById('outingInput').value = PRESET_OUTING_TEMPLATE;
+            showToast('已載入 1150918 外出紀錄範例！');
         });
 
         // 4. Tab 切換邏輯
@@ -844,8 +1010,7 @@ SID0006（31~36）
                 const updatedOutingText = generateUpdatedOutingRecord(rawInput);
                 document.getElementById('outingOutput').value = updatedOutingText;
 
-
-                // (e) 處理數據筆數異常提示
+                // (d) 處理數據筆數異常提示
                 const anomalyBox = document.getElementById('anomalyBox');
                 const anomalyList = document.getElementById('anomalyList');
                 try {
@@ -902,8 +1067,8 @@ SID0006（31~36）
                 const line = lines[i].trim();
                 if (!line) continue;
                 
-                // 1. 檢查是否為 PZT 行 (Pzt2001065 或 水壓0002吸煙區)
-                const pztHeaderMatch = line.match(/^(Pzt\d+|水壓\d+\S*)$/i);
+                // 1. 檢查是否為 PZT 行 (Pzt2001065 或 水壓0002吸煙區，支援開頭帶有 # 標記)
+                const pztHeaderMatch = line.match(/^(?:#\s*)?(Pzt\d+|水壓\d+\S*)$/i);
                 if (pztHeaderMatch) {
                     currentPztKey = line;
                     lastLineWasPzt = true;
@@ -915,11 +1080,12 @@ SID0006（31~36）
                 // 如果前一行是 PZT，這一行通常是數值
                 if (lastLineWasPzt && currentPztKey) {
                     const latestValue = getLatestValue(line);
+                    const keyLower = currentPztKey.toLowerCase();
                     
                     let pztCode = null;
-                    if (currentPztKey.toLowerCase().includes('065') || currentPztKey.includes('2001065')) {
+                    if (keyLower.includes('065') || keyLower.includes('2001065')) {
                         pztCode = 'PZT0001065';
-                    } else if (currentPztKey.includes('0002') || currentPztKey.includes('吸煙區')) {
+                    } else if (keyLower.includes('0002') || keyLower.includes('吸煙區') || keyLower.includes('吸烟区')) {
                         pztCode = 'PZT0002050';
                     }
                     
@@ -932,8 +1098,8 @@ SID0006（31~36）
                     continue;
                 }
                 
-                // 2. 檢查是否為 Sid 群組行，例如：Sid4（19~24）、Sid0005（25~30）、SID0006（31~36）
-                const sidGroupMatch = line.match(/sid\w*[\(（](\d+)[\s~起迄至]+(\d+)[\)）]/i);
+                // 2. 檢查是否為 Sid 群組行，例如：Sid4（19~24）、Sid0005（25~30）、SID0006（31~36），支援轉義斜線
+                const sidGroupMatch = line.match(/sid\w*[\(（](\d+)[\s~起迄至\\-]+(\d+)[\)）]/i);
                 if (sidGroupMatch) {
                     currentSidGroup = {
                         start: parseInt(sidGroupMatch[1], 10),
@@ -1025,7 +1191,7 @@ SID0006（31~36）
                 if (!line) continue;
                 
                 // 1. PZT 標題
-                const pztHeaderMatch = line.match(/^(Pzt\d+|水壓\d+\S*)$/i);
+                const pztHeaderMatch = line.match(/^(?:#\s*)?(Pzt\d+|水壓\d+\S*)$/i);
                 if (pztHeaderMatch) {
                     currentPztKey = line;
                     lastLineWasPzt = true;
@@ -1049,7 +1215,7 @@ SID0006（31~36）
                 }
                 
                 // 2. Sid 群組
-                const sidGroupMatch = line.match(/sid\w*[\(（](\d+)[\s~起迄至]+(\d+)[\)）]/i);
+                const sidGroupMatch = line.match(/sid\w*[\(（](\d+)[\s~起迄至\\-]+(\d+)[\)）]/i);
                 if (sidGroupMatch) {
                     currentSidGroup = {
                         start: parseInt(sidGroupMatch[1], 10),
@@ -1157,10 +1323,11 @@ SID0006（31~36）
             const missingItems = [];
             
             for (let line of lines) {
+                const trimmed = line.trim();
                 let newLine = line;
                 
                 // 1. 匹配 Sid 行，如 `19 (黃-紅黑)`
-                const sidMatch = line.match(/^(\d{2})\s*[\(（](.+?)[）\)]/);
+                const sidMatch = trimmed.match(/^(\d{2})\s*[\(（](.+?)[）\)]/);
                 if (sidMatch) {
                     const channelNum = sidMatch[1];
                     const value = data.sidData[channelNum];
@@ -1176,7 +1343,7 @@ SID0006（31~36）
                 }
                 
                 // 2. 匹配 PZT 行，如 `PZT0001065`
-                const pztMatch = line.match(/^(PZT\d+)$/i);
+                const pztMatch = trimmed.match(/^(PZT\d+)$/i);
                 if (pztMatch) {
                     const pztCode = pztMatch[1].toUpperCase();
                     const value = data.pztData[pztCode];
@@ -1192,7 +1359,7 @@ SID0006（31~36）
                 }
                 
                 // 3. 匹配 VG 行，如 `39`
-                const vgMatch = line.match(/^(\d{2,4})$/);
+                const vgMatch = trimmed.match(/^(\d{2,4})$/);
                 if (vgMatch) {
                     const vgNum = vgMatch[1];
                     const value = data.vgData[vgNum];
@@ -1230,7 +1397,7 @@ SID0006（31~36）
                 }
                 
                 // PZT 標題
-                const pztHeaderMatch = trimmed.match(/^(Pzt\d+|水壓\d+\S*)$/i);
+                const pztHeaderMatch = trimmed.match(/^(?:#\s*)?(Pzt\d+|水壓\d+\S*)$/i);
                 if (pztHeaderMatch) {
                     outputLines.push(line);
                     lastLineWasPzt = true;
@@ -1269,7 +1436,32 @@ SID0006（31~36）
             return outputLines.join('\r\n');
         }
 
-        // 8. 複製與下載功能實作 (特別針對 Windows 繁體中文記事本優化)
+        // 8. 智慧日期提取輔助函式
+        function extractRecordDate(text) {
+            if (!text) {
+                const now = new Date();
+                const rocYear = now.getFullYear() - 1911;
+                const month = String(now.getMonth() + 1).padStart(2, '0');
+                const day = String(now.getDate()).padStart(2, '0');
+                return `${rocYear}${month}${day}`;
+            }
+            const cleanText = text.replace(/[\u200b-\u200d\uFEFF]/g, '');
+            const firstLines = cleanText.split(/\r?\n/).slice(0, 10);
+            for (let line of firstLines) {
+                const trimmed = line.trim();
+                const m = trimmed.match(/^(?:#\s*)?(\d{6,8})/);
+                if (m) {
+                    return m[1];
+                }
+            }
+            const now = new Date();
+            const rocYear = now.getFullYear() - 1911;
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            return `${rocYear}${month}${day}`;
+        }
+
+        // 9. 複製與下載功能實作 (特別針對 Windows 繁體中文記事本優化 UTF-8 BOM)
         function showToast(message) {
             const toast = document.getElementById('toast');
             toast.textContent = message;
@@ -1325,7 +1517,7 @@ SID0006（31~36）
             }
         }
 
-        function downloadAsTxtFile(textId, filename) {
+        function downloadAsFile(textId, filename) {
             const text = document.getElementById(textId).value;
             if (!text) {
                 alert('沒有內容可供下載！');
@@ -1350,11 +1542,28 @@ SID0006（31~36）
         document.getElementById('btnCopyOuting').addEventListener('click', () => copyToClipboard('outingOutput'));
 
         // 綁定下載按鈕
-        document.getElementById('btnDownloadCompany').addEventListener('click', () => {
-            downloadAsTxtFile('companyOutput', '公司記錄.txt');
+        document.getElementById('btnDownloadCompanyMd').addEventListener('click', () => {
+            const dateStr = extractRecordDate(document.getElementById('outingInput').value);
+            const filename = `Y24日評_公司登記(${dateStr}).md`;
+            downloadAsFile('companyOutput', filename);
         });
-        document.getElementById('btnDownloadOuting').addEventListener('click', () => {
-            downloadAsTxtFile('outingOutput', '更新後外出紀錄.txt');
+
+        document.getElementById('btnDownloadCompanyTxt').addEventListener('click', () => {
+            const dateStr = extractRecordDate(document.getElementById('outingInput').value);
+            const filename = `Y24日評_公司登記(${dateStr}).txt`;
+            downloadAsFile('companyOutput', filename);
+        });
+
+        document.getElementById('btnDownloadOutingMd').addEventListener('click', () => {
+            const dateStr = extractRecordDate(document.getElementById('outingInput').value);
+            const filename = `Y24日評_戶外記錄(${dateStr}).md`;
+            downloadAsFile('outingOutput', filename);
+        });
+
+        document.getElementById('btnDownloadOutingTxt').addEventListener('click', () => {
+            const dateStr = extractRecordDate(document.getElementById('outingInput').value);
+            const filename = `Y24日評_戶外記錄(${dateStr}).txt`;
+            downloadAsFile('outingOutput', filename);
         });
     </script>
 </body>
