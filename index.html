@@ -156,6 +156,45 @@
             box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
         }
 
+        .site-switcher {
+            width: 100%;
+            max-width: 1200px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .site-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-secondary);
+            padding: 0.75rem 1.75rem;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            backdrop-filter: blur(12px);
+        }
+
+        .site-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-primary);
+            transform: translateY(-1px);
+        }
+
+        .site-btn.active {
+            background: var(--accent-gradient);
+            border-color: transparent;
+            color: #ffffff;
+            box-shadow: 0 6px 18px rgba(59, 130, 246, 0.35);
+        }
+
         .settings-bar {
             width: 100%;
             max-width: 1200px;
@@ -451,10 +490,16 @@
         <p>優雅轉換現場抄寫數據至公司登記格式，並保留最新一筆記錄供下次參考</p>
     </header>
 
+    <!-- 站點切換列 -->
+    <div class="site-switcher" role="tablist" aria-label="工地站點選擇">
+        <button class="site-btn active" data-site="y24" role="tab" aria-selected="true">📍 Y24 主線 (1150918)</button>
+        <button class="site-btn" data-site="sanchong" role="tab" aria-selected="false">📍 三重豎井 (1151123)</button>
+    </div>
+
     <!-- 進階設定區域 -->
     <div class="settings-bar">
         <button class="accordion-btn" id="settingsToggle">
-            <span>⚙️ 進階範本與轉換設定 (1150918 最新預置範本)</span>
+            <span id="settingsToggleText">⚙️ 進階範本與轉換設定 (Y24 主線 1150918 最新預置範本)</span>
             <span id="accordionIcon">▼</span>
         </button>
         <div class="accordion-content" id="settingsContent">
@@ -465,7 +510,7 @@
                 </div>
                 <div class="form-group" style="justify-content: flex-end;">
                     <label>&nbsp;</label>
-                    <button class="btn btn-secondary" id="btnResetTemplates" style="font-size: 0.9rem; padding: 0.75rem 1rem;">🔄 重設為 1150918 官方最新範本</button>
+                    <button class="btn btn-secondary" id="btnResetTemplates" style="font-size: 0.9rem; padding: 0.75rem 1rem;">🔄 重設為目前站點最新範本</button>
                 </div>
             </div>
             <div class="template-textareas">
@@ -474,7 +519,7 @@
                     <textarea id="companyTemplate" placeholder="在此貼上公司記錄的格式範本"></textarea>
                 </div>
                 <div class="form-group">
-                    <label>外出紀錄格式範本 (1150918 版)：</label>
+                    <label id="outingTemplateLabel">外出紀錄格式範本 (1150918 版)：</label>
                     <textarea id="outingTemplate" placeholder="在此貼上原始外出紀錄的格式範本"></textarea>
                 </div>
             </div>
@@ -543,7 +588,7 @@
     </div>
 
     <footer>
-        <p>Y24 日評自動記錄整理工具 © 2026 • 支援 1150918 最新測點規範與 UTF-8 (含 BOM)</p>
+        <p>Y24 日評自動記錄整理工具 © 2026 • 支援 Y24 主線 &amp; 三重豎井測點規範與 UTF-8 (含 BOM)</p>
     </footer>
 
     <!-- 提示框 -->
@@ -618,6 +663,8 @@ PZT0002050
 68
 69
 70
+71
+72
 ---
 79  
 80  
@@ -631,6 +678,8 @@ PZT0002050
 88
 89
 90
+91
+92
 ---
 7001  
 7002  
@@ -818,6 +867,12 @@ VG 大門口休息區
 
 綠白 3147.8/3145.6
 
+71 72
+
+紅黑 0000.0/0000.0
+
+綠白 0000.0/0000.0
+
 
 
 水壓0002吸煙區
@@ -864,6 +919,12 @@ VG 榕
 
 綠白 3139.9/3134.2
 
+91 92
+
+紅黑 0000.0/0000.0
+
+綠白 0000.0/0000.0
+
 
 
 SID0006（31~36）
@@ -886,12 +947,198 @@ SID0006（31~36）
 
 綠白 6353.4/6354.4`;
 
-        // 2. 初始化範本
-        document.getElementById('companyTemplate').value = PRESET_COMPANY_TEMPLATE;
-        document.getElementById('outingTemplate').value = PRESET_OUTING_TEMPLATE;
-        document.getElementById('outingInput').placeholder = `在此貼上當次外出的抄寫數據... 範本如下：\n\n` + PRESET_OUTING_TEMPLATE;
+        const SANCHONG_COMPANY_TEMPLATE = `# 三重豎井
+## RB鋼筋應變計
+### A2
+01 (黃-紅黑)
+02 (黃-綠白)
+03 (綠-紅黑)
+04 (綠-綠白)
+05 (灰-紅黑)
+06 (灰-綠白)
 
-        // 3. UI 互動邏輯 (收合設定與範本重設)
+### B1
+07 (黃-紅黑)
+08 (黃-綠白)
+09 (綠-紅黑)
+10 (綠-綠白)
+11 (灰-紅黑)
+12 (灰-綠白)
+
+## PZT自記式水壓計
+PZT0001038
+
+## 支撐應變計 / VG
+### S2
+0021
+0022
+
+### S4
+7021
+7022
+
+### S7
+0011
+0012`;
+
+        const SANCHONG_OUTING_TEMPLATE = `# 1151123 三重豎井
+
+S2 0021 0022
+
+紅黑 2812.0
+
+綠白 3088.1
+
+
+
+S4 7021 7022
+
+紅黑 2731.3
+
+綠白 3130.7
+
+
+
+S7 0011 0012（線短)
+
+紅黑 2868.2
+
+綠白 3163.4
+
+
+
+Rb A2 01~06（線短）
+
+黃
+
+紅黑 6112.5
+
+綠白 4774.9
+
+綠
+
+紅黑無
+
+綠白5921.6
+
+灰
+
+紅黑5849.7
+
+綠白5784.9
+
+
+
+PZT 0001038
+
+2837.5
+
+
+
+Rb B1 07~12(線短）
+
+黃
+
+紅黑 無
+
+綠白 5812.7
+
+綠
+
+紅黑 6238.9
+
+綠白5671.2
+
+灰
+
+紅黑 6079.4
+
+綠白 無`;
+
+        const SITE_CONFIGS = {
+            y24: {
+                id: 'y24',
+                name: 'Y24 主線',
+                versionLabel: '1150918',
+                filePrefix: 'Y24日評',
+                companyTemplate: PRESET_COMPANY_TEMPLATE,
+                outingTemplate: PRESET_OUTING_TEMPLATE
+            },
+            sanchong: {
+                id: 'sanchong',
+                name: '三重豎井',
+                versionLabel: '1151123',
+                filePrefix: '三重豎井日評',
+                companyTemplate: SANCHONG_COMPANY_TEMPLATE,
+                outingTemplate: SANCHONG_OUTING_TEMPLATE
+            }
+        };
+
+        let currentSiteId = 'y24';
+        const siteStates = {
+            y24: { input: '', companyOutput: '', outingOutput: '', fileName: '' },
+            sanchong: { input: '', companyOutput: '', outingOutput: '', fileName: '' }
+        };
+
+        // 2. 站點切換與範本初始化
+        function applySiteUI(siteId) {
+            const config = SITE_CONFIGS[siteId];
+            document.getElementById('settingsToggleText').textContent = `⚙️ 進階範本與轉換設定 (${config.name} ${config.versionLabel} 最新預置範本)`;
+            document.getElementById('outingTemplateLabel').textContent = `外出紀錄格式範本 (${config.name} ${config.versionLabel} 版)：`;
+            document.getElementById('companyTemplate').value = config.companyTemplate;
+            document.getElementById('outingTemplate').value = config.outingTemplate;
+            document.getElementById('outingInput').placeholder = `在此貼上「${config.name}」當次外出的抄寫數據... 範本如下：\n\n` + config.outingTemplate;
+
+            document.querySelectorAll('.site-btn').forEach(btn => {
+                const isActive = btn.getAttribute('data-site') === siteId;
+                btn.classList.toggle('active', isActive);
+                btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+            });
+        }
+
+        function switchSite(targetSiteId, silent = false) {
+            if (!SITE_CONFIGS[targetSiteId] || targetSiteId === currentSiteId) return;
+
+            siteStates[currentSiteId] = {
+                input: outingInput.value,
+                companyOutput: document.getElementById('companyOutput').value,
+                outingOutput: document.getElementById('outingOutput').value,
+                fileName: fileNameDisplay.textContent
+            };
+
+            currentSiteId = targetSiteId;
+            applySiteUI(currentSiteId);
+
+            const nextState = siteStates[currentSiteId];
+            outingInput.value = nextState.input;
+            document.getElementById('companyOutput').value = nextState.companyOutput;
+            document.getElementById('outingOutput').value = nextState.outingOutput;
+            fileNameDisplay.textContent = nextState.fileName;
+            fileInput.value = '';
+            document.getElementById('anomalyBox').style.display = 'none';
+
+            if (!silent) {
+                showToast(`已切換至「${SITE_CONFIGS[currentSiteId].name}」`);
+            }
+        }
+
+        function detectSiteFromContent(text) {
+            if (/三重豎井|PZT\s*0001038|Rb\s+A2|Rb\s+B1|S2\s+0021/i.test(text)) {
+                return 'sanchong';
+            }
+            if (/Sid4|VG棄土坑|Pzt2001065|水壓0002/i.test(text)) {
+                return 'y24';
+            }
+            return null;
+        }
+
+        // 3. UI 互動邏輯 (站點切換、收合設定與範本重設)
+        document.querySelectorAll('.site-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                switchSite(btn.getAttribute('data-site'));
+            });
+        });
+
         const settingsToggle = document.getElementById('settingsToggle');
         const settingsContent = document.getElementById('settingsContent');
         const accordionIcon = document.getElementById('accordionIcon');
@@ -902,16 +1149,18 @@ SID0006（31~36）
         });
 
         document.getElementById('btnResetTemplates').addEventListener('click', () => {
-            if (confirm('確定要將格式範本還原為 1150918 最新預設範本嗎？')) {
-                document.getElementById('companyTemplate').value = PRESET_COMPANY_TEMPLATE;
-                document.getElementById('outingTemplate').value = PRESET_OUTING_TEMPLATE;
-                showToast('已重設為 1150918 最新官方範本！');
+            const config = SITE_CONFIGS[currentSiteId];
+            if (confirm(`確定要將格式範本還原為「${config.name} (${config.versionLabel})」最新預設範本嗎？`)) {
+                document.getElementById('companyTemplate').value = config.companyTemplate;
+                document.getElementById('outingTemplate').value = config.outingTemplate;
+                showToast(`已重設為 ${config.name} (${config.versionLabel}) 最新官方範本！`);
             }
         });
 
         document.getElementById('btnFillExample').addEventListener('click', () => {
-            document.getElementById('outingInput').value = PRESET_OUTING_TEMPLATE;
-            showToast('已載入 1150918 外出紀錄範例！');
+            const config = SITE_CONFIGS[currentSiteId];
+            document.getElementById('outingInput').value = config.outingTemplate;
+            showToast(`已載入「${config.name} (${config.versionLabel})」外出紀錄範例！`);
         });
 
         // 4. Tab 切換邏輯
@@ -935,6 +1184,8 @@ SID0006（31~36）
         const fileInput = document.getElementById('fileInput');
         const fileNameDisplay = document.getElementById('fileNameDisplay');
         const outingInput = document.getElementById('outingInput');
+
+        applySiteUI(currentSiteId);
 
         dropzone.addEventListener('click', () => fileInput.click());
 
@@ -963,15 +1214,21 @@ SID0006（31~36）
         });
 
         function handleUploadedFile(file) {
-            fileNameDisplay.textContent = `已選擇檔案: ${file.name}`;
             const reader = new FileReader();
             reader.onload = function(e) {
                 let content = e.target.result;
                 if (content.charCodeAt(0) === 0xFEFF) {
                     content = content.substr(1);
                 }
+                const detectedSite = detectSiteFromContent(content);
+                let switchedMsg = '';
+                if (detectedSite && detectedSite !== currentSiteId) {
+                    switchSite(detectedSite, true);
+                    switchedMsg = `（已自動切換至${SITE_CONFIGS[detectedSite].name}）`;
+                }
+                fileNameDisplay.textContent = `已選擇檔案: ${file.name}`;
                 outingInput.value = content;
-                showToast(`成功載入檔案: ${file.name}`);
+                showToast(`成功載入檔案: ${file.name}${switchedMsg}`);
             };
             reader.readAsText(file, "UTF-8");
         }
@@ -1000,10 +1257,10 @@ SID0006（31~36）
 
             try {
                 // (a) 解析輸入的外出紀錄
-                const data = parseOutingRecord(rawInput);
+                const parsed = parseOutingLines(rawInput);
                 
                 // (b) 產生公司記錄
-                const companyResult = generateCompanyRecord(companyTemplate, data, defaultValue);
+                const companyResult = generateCompanyRecord(companyTemplate, parsed, defaultValue);
                 document.getElementById('companyOutput').value = companyResult.text;
 
                 // (c) 產生更新後的外出記錄
@@ -1014,7 +1271,7 @@ SID0006（31~36）
                 const anomalyBox = document.getElementById('anomalyBox');
                 const anomalyList = document.getElementById('anomalyList');
                 try {
-                    const anomalyResult = checkDataCountAnomalies(rawInput);
+                    const anomalyResult = checkDataCountAnomalies(parsed.dataLines);
                     if (anomalyResult.anomalies.length > 0) {
                         anomalyList.innerHTML = '';
                         anomalyResult.anomalies.forEach(item => {
@@ -1048,27 +1305,52 @@ SID0006（31~36）
             return filtered[filtered.length - 1];
         }
 
-        // 解析當次外出抄寫數據
-        function parseOutingRecord(text) {
+        function isMissingReading(value) {
+            return value === undefined || value === "" || value === "無";
+        }
+
+        function normalizePztCode(pztHeader) {
+            const keyLower = pztHeader.toLowerCase();
+            if (keyLower.includes('065') || keyLower.includes('2001065')) {
+                return 'PZT0001065';
+            }
+            if (keyLower.includes('0002') || keyLower.includes('吸煙區') || keyLower.includes('吸烟区')) {
+                return 'PZT0002050';
+            }
+            const numMatch = pztHeader.match(/pzt\s*(\d+)/i);
+            if (numMatch) {
+                return `PZT${numMatch[1]}`;
+            }
+            return null;
+        }
+
+        const PZT_HEADER_REGEX = /^(?:#\s*)?(Pzt\s*\d+|水壓\d+\S*)$/i;
+        const RB_GROUP_REGEX = /(?:sid|rb)[^\r\n]*?(\d+)\s*[~起迄至\\-]+\s*(\d+)/i;
+        const VG_CHANNELS_REGEX = /^(?:S\d+\s+)?(\d{2,4})\s*[.\s,，、\+]\s*(\d{2,4})/i;
+
+        // 解析當次外出抄寫數據（同步蒐集各行筆數供異常檢查）
+        function parseOutingLines(text) {
             const cleanText = text.replace(/[\u200b-\u200d\uFEFF]/g, '');
             const lines = cleanText.split(/\r\n|\r|\n/);
             
             const sidData = {};
             const vgData = {};
             const pztData = {};
+            const dataLines = [];
             
-            let currentSidGroup = null; // { start: 19, end: 24 }
+            let currentSidGroup = null; // { start: 19, end: 24, padLen: 2 }
             let currentSidColor = null; // '黃', '綠', '灰'
-            let currentVgChannels = null; // [7001, 7002]
+            let currentVgChannels = null; // ['7001', '7002']
             let lastLineWasPzt = false;
             let currentPztKey = null;
             
             for (let i = 0; i < lines.length; i++) {
                 const line = lines[i].trim();
+                const lineNum = i + 1;
                 if (!line) continue;
                 
-                // 1. 檢查是否為 PZT 行 (Pzt2001065 或 水壓0002吸煙區，支援開頭帶有 # 標記)
-                const pztHeaderMatch = line.match(/^(?:#\s*)?(Pzt\d+|水壓\d+\S*)$/i);
+                // 1. 檢查是否為 PZT 行 (支援 Pzt2001065、PZT 0001038、水壓0002吸煙區 及 # 標記)
+                const pztHeaderMatch = line.match(PZT_HEADER_REGEX);
                 if (pztHeaderMatch) {
                     currentPztKey = line;
                     lastLineWasPzt = true;
@@ -1079,31 +1361,32 @@ SID0006（31~36）
                 
                 // 如果前一行是 PZT，這一行通常是數值
                 if (lastLineWasPzt && currentPztKey) {
+                    const parts = line.split('/').map(p => p.trim()).filter(p => p.length > 0);
                     const latestValue = getLatestValue(line);
-                    const keyLower = currentPztKey.toLowerCase();
-                    
-                    let pztCode = null;
-                    if (keyLower.includes('065') || keyLower.includes('2001065')) {
-                        pztCode = 'PZT0001065';
-                    } else if (keyLower.includes('0002') || keyLower.includes('吸煙區') || keyLower.includes('吸烟区')) {
-                        pztCode = 'PZT0002050';
-                    }
+                    const pztCode = normalizePztCode(currentPztKey);
                     
                     if (pztCode) {
                         pztData[pztCode] = latestValue;
                     }
+                    dataLines.push({
+                        lineNum,
+                        text: line,
+                        label: `水壓計 (${currentPztKey})`,
+                        count: parts.length
+                    });
                     
                     currentPztKey = null;
                     lastLineWasPzt = false;
                     continue;
                 }
                 
-                // 2. 檢查是否為 Sid 群組行，例如：Sid4（19~24）、Sid0005（25~30）、SID0006（31~36），支援轉義斜線
-                const sidGroupMatch = line.match(/sid\w*[\(（](\d+)[\s~起迄至\\-]+(\d+)[\)）]/i);
+                // 2. 檢查是否為 Sid / Rb 群組行，例如：Sid4（19~24）、Rb A2 01~06（線短）
+                const sidGroupMatch = line.match(RB_GROUP_REGEX);
                 if (sidGroupMatch) {
                     currentSidGroup = {
                         start: parseInt(sidGroupMatch[1], 10),
-                        end: parseInt(sidGroupMatch[2], 10)
+                        end: parseInt(sidGroupMatch[2], 10),
+                        padLen: sidGroupMatch[1].length
                     };
                     currentSidColor = null;
                     currentVgChannels = null;
@@ -1111,18 +1394,19 @@ SID0006（31~36）
                     continue;
                 }
                 
-                // 3. 在 Sid 群組內，檢查是否為顏色行：黃、綠、灰
+                // 3. 在 Sid / Rb 群組內，檢查是否為顏色行：黃、綠、灰
                 if (currentSidGroup) {
                     if (line === '黃' || line === '綠' || line === '灰') {
                         currentSidColor = line;
                         continue;
                     }
                     
-                    // 檢查是否為數值行，例如 `紅黑 6454/6455` 或 `綠白 5702/5698`
+                    // 檢查是否為數值行，例如 `紅黑 6454/6455`、`紅黑無` 或 `綠白5921.6`
                     const sidValueMatch = line.match(/^(紅黑|綠白)\s*(\S+)/);
                     if (sidValueMatch && currentSidColor) {
                         const wireColor = sidValueMatch[1];
                         const valueStr = sidValueMatch[2];
+                        const parts = valueStr.split('/').map(p => p.trim()).filter(p => p.length > 0);
                         const latestValue = getLatestValue(valueStr);
                         
                         let offset = 0;
@@ -1134,20 +1418,27 @@ SID0006（31~36）
                             offset = (wireColor === '紅黑') ? 4 : 5;
                         }
                         
-                        const channelNum = currentSidGroup.start + offset;
-                        if (channelNum <= currentSidGroup.end) {
-                            sidData[channelNum.toString()] = latestValue;
+                        const channelInt = currentSidGroup.start + offset;
+                        const channelKey = String(channelInt).padStart(currentSidGroup.padLen, '0');
+                        if (channelInt <= currentSidGroup.end) {
+                            sidData[channelKey] = latestValue;
                         }
+                        dataLines.push({
+                            lineNum,
+                            text: line,
+                            label: `應力計第 ${channelKey} 軌 (${currentSidColor}-${wireColor})`,
+                            count: parts.length
+                        });
                         continue;
                     }
                 }
                 
-                // 4. 檢查是否為 VG 群組下的通道定義行，例如 `7001 7002 (一條白)` 或 `79.80 (一條綠)`
-                const vgChannelsMatch = line.match(/^(\d{2,4})\s*[.\s,，、\+]\s*(\d{2,4})/);
+                // 4. 檢查是否為 VG / 支撐計通道定義行，例如 `7001 7002 (一條白)`、`79.80 (一條綠)`、`S2 0021 0022`
+                const vgChannelsMatch = line.match(VG_CHANNELS_REGEX);
                 if (vgChannelsMatch) {
                     currentVgChannels = [
-                        parseInt(vgChannelsMatch[1], 10),
-                        parseInt(vgChannelsMatch[2], 10)
+                        vgChannelsMatch[1],
+                        vgChannelsMatch[2]
                     ];
                     currentSidGroup = null;
                     lastLineWasPzt = false;
@@ -1160,127 +1451,11 @@ SID0006（31~36）
                     if (vgValueMatch) {
                         const wireColor = vgValueMatch[1];
                         const valueStr = vgValueMatch[2];
+                        const parts = valueStr.split('/').map(p => p.trim()).filter(p => p.length > 0);
                         const latestValue = getLatestValue(valueStr);
                         
                         const ch = (wireColor === '紅黑') ? currentVgChannels[0] : currentVgChannels[1];
-                        vgData[ch.toString()] = latestValue;
-                        continue;
-                    }
-                }
-            }
-            
-            return { sidData, vgData, pztData };
-        }
-
-        // 檢查數據筆數是否有異常 (統計每行有效數據的筆數並與眾數比對)
-        function checkDataCountAnomalies(text) {
-            const cleanText = text.replace(/[\u200b-\u200d\uFEFF]/g, '');
-            const lines = cleanText.split(/\r\n|\r|\n/);
-            
-            const dataLines = [];
-            
-            let currentSidGroup = null;
-            let currentSidColor = null;
-            let currentVgChannels = null;
-            let lastLineWasPzt = false;
-            let currentPztKey = null;
-            
-            for (let i = 0; i < lines.length; i++) {
-                const line = lines[i].trim();
-                const lineNum = i + 1;
-                if (!line) continue;
-                
-                // 1. PZT 標題
-                const pztHeaderMatch = line.match(/^(?:#\s*)?(Pzt\d+|水壓\d+\S*)$/i);
-                if (pztHeaderMatch) {
-                    currentPztKey = line;
-                    lastLineWasPzt = true;
-                    currentSidGroup = null;
-                    currentVgChannels = null;
-                    continue;
-                }
-                
-                // PZT 數值
-                if (lastLineWasPzt && currentPztKey) {
-                    const parts = line.split('/').map(p => p.trim()).filter(p => p.length > 0);
-                    dataLines.push({
-                        lineNum,
-                        text: line,
-                        label: `水壓計 (${currentPztKey})`,
-                        count: parts.length
-                    });
-                    currentPztKey = null;
-                    lastLineWasPzt = false;
-                    continue;
-                }
-                
-                // 2. Sid 群組
-                const sidGroupMatch = line.match(/sid\w*[\(（](\d+)[\s~起迄至\\-]+(\d+)[\)）]/i);
-                if (sidGroupMatch) {
-                    currentSidGroup = {
-                        start: parseInt(sidGroupMatch[1], 10),
-                        end: parseInt(sidGroupMatch[2], 10)
-                    };
-                    currentSidColor = null;
-                    currentVgChannels = null;
-                    lastLineWasPzt = false;
-                    continue;
-                }
-                
-                if (currentSidGroup) {
-                    if (line === '黃' || line === '綠' || line === '灰') {
-                        currentSidColor = line;
-                        continue;
-                    }
-                    
-                    const sidValueMatch = line.match(/^(紅黑|綠白)\s*(\S+)/);
-                    if (sidValueMatch && currentSidColor) {
-                        const wireColor = sidValueMatch[1];
-                        const valueStr = sidValueMatch[2];
-                        const parts = valueStr.split('/').map(p => p.trim()).filter(p => p.length > 0);
-                        
-                        let offset = 0;
-                        if (currentSidColor === '黃') {
-                            offset = (wireColor === '紅黑') ? 0 : 1;
-                        } else if (currentSidColor === '綠') {
-                            offset = (wireColor === '紅黑') ? 2 : 3;
-                        } else if (currentSidColor === '灰') {
-                            offset = (wireColor === '紅黑') ? 4 : 5;
-                        }
-                        const channelNum = currentSidGroup.start + offset;
-                        
-                        dataLines.push({
-                            lineNum,
-                            text: line,
-                            label: `應力計第 ${channelNum} 軌 (${currentSidColor}-${wireColor})`,
-                            count: parts.length
-                        });
-                        continue;
-                    }
-                }
-                
-                // 3. VG 群組通道定義
-                const vgChannelsMatch = line.match(/^(\d{2,4})\s*[.\s,，、\+]\s*(\d{2,4})/);
-                if (vgChannelsMatch) {
-                    currentVgChannels = [
-                        parseInt(vgChannelsMatch[1], 10),
-                        parseInt(vgChannelsMatch[2], 10)
-                    ];
-                    currentSidGroup = null;
-                    lastLineWasPzt = false;
-                    continue;
-                }
-                
-                // VG 數值行
-                if (currentVgChannels) {
-                    const vgValueMatch = line.match(/^(紅黑|綠白)\s*(\S+)/);
-                    if (vgValueMatch) {
-                        const wireColor = vgValueMatch[1];
-                        const valueStr = vgValueMatch[2];
-                        const parts = valueStr.split('/').map(p => p.trim()).filter(p => p.length > 0);
-                        
-                        const ch = (wireColor === '紅黑') ? currentVgChannels[0] : currentVgChannels[1];
-                        
+                        vgData[ch] = latestValue;
                         dataLines.push({
                             lineNum,
                             text: line,
@@ -1292,15 +1467,18 @@ SID0006（31~36）
                 }
             }
             
-            if (dataLines.length === 0) return { anomalies: [], majorityCount: 0 };
+            return { sidData, vgData, pztData, dataLines };
+        }
+
+        // 檢查數據筆數是否有異常 (統計每行有效數據的筆數並與眾數比對)
+        function checkDataCountAnomalies(dataLines) {
+            if (!dataLines || dataLines.length === 0) return { anomalies: [], majorityCount: 0 };
             
-            // 統計頻率
             const counts = {};
             for (const d of dataLines) {
                 counts[d.count] = (counts[d.count] || 0) + 1;
             }
             
-            // 找出眾數 (出現次數最多的數據筆數)
             let majorityCount = null;
             let maxFreq = -1;
             for (const count in counts) {
@@ -1310,9 +1488,7 @@ SID0006（31~36）
                 }
             }
             
-            // 找出與眾數不同的異常行
             const anomalies = dataLines.filter(d => d.count !== majorityCount);
-            
             return { anomalies, majorityCount };
         }
 
@@ -1326,13 +1502,13 @@ SID0006（31~36）
                 const trimmed = line.trim();
                 let newLine = line;
                 
-                // 1. 匹配 Sid 行，如 `19 (黃-紅黑)`
+                // 1. 匹配 Sid / Rb 行，如 `19 (黃-紅黑)` 或 `01 (黃-紅黑)`
                 const sidMatch = trimmed.match(/^(\d{2})\s*[\(（](.+?)[）\)]/);
                 if (sidMatch) {
                     const channelNum = sidMatch[1];
                     const value = data.sidData[channelNum];
                     
-                    if (value !== undefined && value !== "") {
+                    if (!isMissingReading(value)) {
                         newLine = `${channelNum}-${value}`;
                     } else {
                         newLine = `${channelNum}-${defaultValue}`;
@@ -1342,13 +1518,13 @@ SID0006（31~36）
                     continue;
                 }
                 
-                // 2. 匹配 PZT 行，如 `PZT0001065`
+                // 2. 匹配 PZT 行，如 `PZT0001065`、`PZT0001038`
                 const pztMatch = trimmed.match(/^(PZT\d+)$/i);
                 if (pztMatch) {
                     const pztCode = pztMatch[1].toUpperCase();
                     const value = data.pztData[pztCode];
                     
-                    if (value !== undefined && value !== "") {
+                    if (!isMissingReading(value)) {
                         newLine = `${pztCode}-${value}`;
                     } else {
                         newLine = `${pztCode}-${defaultValue}`;
@@ -1358,13 +1534,13 @@ SID0006（31~36）
                     continue;
                 }
                 
-                // 3. 匹配 VG 行，如 `39`
+                // 3. 匹配 VG / 支撐應變計行，如 `39` 或 `0021`
                 const vgMatch = trimmed.match(/^(\d{2,4})$/);
                 if (vgMatch) {
                     const vgNum = vgMatch[1];
                     const value = data.vgData[vgNum];
                     
-                    if (value !== undefined && value !== "") {
+                    if (!isMissingReading(value)) {
                         newLine = `${vgNum}-${value}`;
                     } else {
                         newLine = `${vgNum}-${defaultValue}`;
@@ -1397,7 +1573,7 @@ SID0006（31~36）
                 }
                 
                 // PZT 標題
-                const pztHeaderMatch = trimmed.match(/^(?:#\s*)?(Pzt\d+|水壓\d+\S*)$/i);
+                const pztHeaderMatch = trimmed.match(PZT_HEADER_REGEX);
                 if (pztHeaderMatch) {
                     outputLines.push(line);
                     lastLineWasPzt = true;
@@ -1544,25 +1720,29 @@ SID0006（31~36）
         // 綁定下載按鈕
         document.getElementById('btnDownloadCompanyMd').addEventListener('click', () => {
             const dateStr = extractRecordDate(document.getElementById('outingInput').value);
-            const filename = `Y24日評_公司登記(${dateStr}).md`;
+            const prefix = SITE_CONFIGS[currentSiteId].filePrefix;
+            const filename = `${prefix}_公司登記(${dateStr}).md`;
             downloadAsFile('companyOutput', filename);
         });
 
         document.getElementById('btnDownloadCompanyTxt').addEventListener('click', () => {
             const dateStr = extractRecordDate(document.getElementById('outingInput').value);
-            const filename = `Y24日評_公司登記(${dateStr}).txt`;
+            const prefix = SITE_CONFIGS[currentSiteId].filePrefix;
+            const filename = `${prefix}_公司登記(${dateStr}).txt`;
             downloadAsFile('companyOutput', filename);
         });
 
         document.getElementById('btnDownloadOutingMd').addEventListener('click', () => {
             const dateStr = extractRecordDate(document.getElementById('outingInput').value);
-            const filename = `Y24日評_戶外記錄(${dateStr}).md`;
+            const prefix = SITE_CONFIGS[currentSiteId].filePrefix;
+            const filename = `${prefix}_戶外記錄(${dateStr}).md`;
             downloadAsFile('outingOutput', filename);
         });
 
         document.getElementById('btnDownloadOutingTxt').addEventListener('click', () => {
             const dateStr = extractRecordDate(document.getElementById('outingInput').value);
-            const filename = `Y24日評_戶外記錄(${dateStr}).txt`;
+            const prefix = SITE_CONFIGS[currentSiteId].filePrefix;
+            const filename = `${prefix}_戶外記錄(${dateStr}).txt`;
             downloadAsFile('outingOutput', filename);
         });
     </script>
